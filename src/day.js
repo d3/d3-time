@@ -1,10 +1,18 @@
 import {timeInterval} from "./interval.js";
-import {durationDay, durationMinute} from "./duration.js";
+import {durationDay} from "./duration.js";
+import {countLocalDates, offsetLocalDate} from "./local.js";
+
+export function floorLocalDay(date) {
+  const time = +date, midnight = date.setHours(0, 0, 0, 0);
+  if (time - midnight >= durationDay && !(date.setHours(24, 0, 0, 0) <= time)) {
+    date.setTime(midnight);
+  }
+}
 
 export const timeDay = timeInterval(
-  date => date.setHours(0, 0, 0, 0),
-  (date, step) => date.setDate(date.getDate() + step),
-  (start, end) => (end - start - (end.getTimezoneOffset() - start.getTimezoneOffset()) * durationMinute) / durationDay,
+  floorLocalDay,
+  (date, step) => offsetLocalDate(date, step, 1),
+  (start, end) => countLocalDates(start, end, 1),
   date => date.getDate() - 1
 );
 

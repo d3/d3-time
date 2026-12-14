@@ -1,8 +1,12 @@
 import {timeInterval} from "./interval.js";
+import {floorLocalDay} from "./day.js";
 
 export const timeMonth = timeInterval((date) => {
-  date.setDate(1);
-  date.setHours(0, 0, 0, 0);
+  floorLocalDay(date);
+  if (date.getDate() !== 1) {
+    date.setDate(1);
+    date.setHours(0, 0, 0, 0);
+  }
 }, (date, step) => {
   date.setMonth(date.getMonth() + step);
 }, (start, end) => {

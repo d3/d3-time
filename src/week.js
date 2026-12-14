@@ -1,15 +1,23 @@
 import {timeInterval} from "./interval.js";
-import {durationMinute, durationWeek} from "./duration.js";
+import {durationWeek} from "./duration.js";
+import {floorLocalDay} from "./day.js";
+import {countLocalDates, offsetLocalDate} from "./local.js";
 
 function timeWeekday(i) {
   return timeInterval((date) => {
-    date.setDate(date.getDate() - (date.getDay() + 7 - i) % 7);
-    date.setHours(0, 0, 0, 0);
-  }, (date, step) => {
-    date.setDate(date.getDate() + step * 7);
-  }, (start, end) => {
-    return (end - start - (end.getTimezoneOffset() - start.getTimezoneOffset()) * durationMinute) / durationWeek;
-  });
+    floorLocalDay(date);
+    const days = (date.getDay() + 7 - i) % 7;
+    if (days) {
+      const time = +date;
+      let day = date.getDate() - days;
+      while (isFinite(date.setDate(day)) && date.getDay() !== i) {
+        date.setTime(time);
+        day -= 7;
+      }
+      date.setHours(0, 0, 0, 0);
+    }
+  }, (date, step) => offsetLocalDate(date, step, 7),
+  (start, end) => countLocalDates(start, end, 7));
 }
 
 export const timeSunday = timeWeekday(0);

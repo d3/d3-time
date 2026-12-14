@@ -35,12 +35,13 @@ function ticker(year, month, week, day, hour, minute) {
   function ticks(start, stop, count) {
     const reverse = stop < start;
     if (reverse) [start, stop] = [stop, start];
-    const interval = count && typeof count.range === "function" ? count : tickInterval(start, stop, count);
+    const interval = tickInterval(start, stop, count);
     const ticks = interval ? interval.range(start, +stop + 1) : []; // inclusive stop
     return reverse ? ticks.reverse() : ticks;
   }
 
   function tickInterval(start, stop, count) {
+    if (count && typeof count.range === "function") return isFinite(start) && isFinite(stop) ? count : null;
     const target = Math.abs(stop - start) / count;
     const i = bisector(([,, step]) => step).right(tickIntervals, target);
     if (i === tickIntervals.length) return year.every(tickStep(start / durationYear, stop / durationYear, count));

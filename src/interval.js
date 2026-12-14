@@ -1,4 +1,5 @@
 const t0 = new Date, t1 = new Date;
+const maxTime = 8640000000000000;
 
 export function timeInterval(floori, offseti, count, field) {
 
@@ -10,13 +11,41 @@ export function timeInterval(floori, offseti, count, field) {
     return floori(date = new Date(+date)), date;
   };
 
-  interval.ceil = (date) => {
-    return floori(date = new Date(date - 1)), offseti(date, 1), floori(date), date;
+  function firstBoundary(date, time) {
+    let lower = +new Date(time), upper = lower;
+    for (let step = 1;; step *= 2) {
+      upper = Math.min(upper + step, maxTime);
+      date.setTime(upper);
+      floori(date);
+      if (date >= time && date <= upper) break;
+      if (upper === maxTime) return new Date(NaN);
+      lower = upper;
+    }
+    while (upper - lower > 1) {
+      const middle = lower + Math.floor((upper - lower) / 2);
+      date.setTime(middle);
+      floori(date);
+      if (date >= time && date <= middle) upper = middle;
+      else lower = middle;
+    }
+    date.setTime(upper);
+    floori(date);
+    return date;
+  }
+
+  interval.ceil = (value) => {
+    const time = +value, date = new Date(time - 1);
+    floori(date);
+    if (isFinite(date)) return offseti(date, 1), floori(date), date;
+    date.setTime(time);
+    if (!isFinite(date)) return date;
+    floori(date);
+    return date >= time ? date : firstBoundary(date, time);
   };
 
   interval.round = (date) => {
     const d0 = interval(date), d1 = interval.ceil(date);
-    return date - d0 < d1 - date ? d0 : d1;
+    return isFinite(d0) && (!isFinite(d1) || date - d0 < d1 - date) ? d0 : d1;
   };
 
   interval.offset = (date, step) => {
@@ -35,17 +64,34 @@ export function timeInterval(floori, offseti, count, field) {
   };
 
   interval.filter = (test) => {
-    return timeInterval((date) => {
-      if (date >= date) while (floori(date), !test(date)) date.setTime(date - 1);
-    }, (date, step) => {
-      if (date >= date) {
-        if (step < 0) while (++step <= 0) {
-          while (offseti(date, -1), !test(date)) {} // eslint-disable-line no-empty
-        } else while (--step >= 0) {
-          while (offseti(date, +1), !test(date)) {} // eslint-disable-line no-empty
+    const filtered = timeInterval((date) => {
+      if (isFinite(date)) {
+        floori(date);
+        while (isFinite(date) && !test(date)) {
+          date.setTime(date - 1);
+          floori(date);
         }
       }
+    }, (date, step) => {
+      if (!isFinite(date) || !(step < 0 || step > 0)) return;
+      const direction = Math.sign(step);
+      const aligned = +interval.floor(date) === +date;
+      while (step) {
+        offseti(date, direction);
+        if (aligned) floori(date);
+        if (!isFinite(date)) return;
+        if (test(date)) step -= direction;
+      }
     });
+    filtered.ceil = (value) => {
+      const date = interval.ceil(value);
+      while (isFinite(date) && !test(date)) {
+        offseti(date, 1);
+        floori(date);
+      }
+      return date;
+    };
+    return filtered;
   };
 
   if (count) {

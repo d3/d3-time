@@ -8,7 +8,7 @@ function timeWeekday(i) {
   }, (date, step) => {
     date.setDate(date.getDate() + step * 7);
   }, (start, end) => {
-    return (end - start - (end.getTimezoneOffset() - start.getTimezoneOffset()) * durationMinute) / durationWeek;
+    return Math.round((end - start - (end.getTimezoneOffset() - start.getTimezoneOffset()) * durationMinute) / durationWeek);
   });
 }
 

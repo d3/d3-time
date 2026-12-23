@@ -4,7 +4,8 @@ import {durationDay, durationMinute} from "./duration.js";
 export const timeDay = timeInterval(
   date => date.setHours(0, 0, 0, 0),
   (date, step) => date.setDate(date.getDate() + step),
-  (start, end) => (end - start - (end.getTimezoneOffset() - start.getTimezoneOffset()) * durationMinute) / durationDay,
+  // Round because daylight saving can shift a day boundary past midnight.
+  (start, end) => Math.round((end - start - (end.getTimezoneOffset() - start.getTimezoneOffset()) * durationMinute) / durationDay),
   date => date.getDate() - 1
 );
 

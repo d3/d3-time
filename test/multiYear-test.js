@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import {it} from "vitest";
+import {it, vi} from "vitest";
 import {timeYear} from "d3-time";
 import {local} from "./date.js";
 
@@ -7,6 +7,15 @@ it("timeYear.every(n).floor(date) returns integer multiples of n years", () => {
   assert.deepStrictEqual(timeYear.every(10).floor(local(2009, 11, 31, 23, 59, 59)), local(2000,  0,  1));
   assert.deepStrictEqual(timeYear.every(10).floor(local(2010,  0,  1,  0,  0,  0)), local(2010,  0,  1));
   assert.deepStrictEqual(timeYear.every(10).floor(local(2010,  0,  1,  0,  0,  1)), local(2010,  0,  1));
+});
+
+it("timeYear.every(n).floor(date) handles a skipped December 31 in the target year", () => {
+  vi.stubEnv("TZ", "Pacific/Kiritimati");
+  try {
+    assert.deepStrictEqual(timeYear.every(2).floor(local(1995, 11, 31)), local(1994));
+  } finally {
+    vi.unstubAllEnvs();
+  }
 });
 
 it("timeYear.every(n).ceil(date) returns integer multiples of n years", () => {

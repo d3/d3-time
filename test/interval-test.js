@@ -1,6 +1,6 @@
 import assert from "node:assert";
 import {it} from "vitest";
-import {timeDay, timeHour, timeInterval, timeMinute, timeSecond, timeYear} from "d3-time";
+import {timeDay, timeHour, timeInterval, timeMinute, timeSecond, timeYear, utcYear} from "d3-time";
 import {local, utc} from "./date.js";
 
 it("timeInterval() is equivalent to timeInterval.floor(new Date)", () => {
@@ -79,6 +79,8 @@ it("timeInterval.every(step) returns interval if step is one", () => {
   assert.strictEqual(timeDay.every("1"), timeDay);
   assert.strictEqual(timeMinute.every(1), timeMinute);
   assert.strictEqual(timeSecond.every(1.8), timeSecond);
+  assert.strictEqual(timeYear.every(1), timeYear);
+  assert.strictEqual(utcYear.every(1.8), utcYear);
 });
 
 it("timeInterval.every(step).range(invalid, invalid) returns the empty array", () => {

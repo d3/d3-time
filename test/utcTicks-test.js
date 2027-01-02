@@ -168,6 +168,15 @@ it("utcTicks(start, stop, count) can generate 1-week ticks", () => {
   ]);
 });
 
+it("utcTicks(start, stop, count) can generate 2-week ticks", () => {
+  assert.deepStrictEqual(utcTicks(utc(2011, 0, 1), utc(2011, 1, 23), 4), [
+    utc(2011, 0, 2),
+    utc(2011, 0, 16),
+    utc(2011, 0, 30),
+    utc(2011, 1, 13)
+  ]);
+});
+
 it("utcTicks(start, stop, count) can generate 1-month ticks", () => {
   assert.deepStrictEqual(utcTicks(utc(2011, 0, 18), utc(2011, 4, 2), 4), [
     utc(2011, 1, 1, 0, 0),
@@ -183,6 +192,15 @@ it("utcTicks(start, stop, count) can generate 3-month ticks", () => {
     utc(2011, 3, 1, 0, 0),
     utc(2011, 6, 1, 0, 0),
     utc(2011, 9, 1, 0, 0)
+  ]);
+});
+
+it("utcTicks(start, stop, count) can generate 6-month ticks", () => {
+  assert.deepStrictEqual(utcTicks(utc(2010, 11, 18), utc(2012, 10, 2), 4), [
+    utc(2011, 0, 1),
+    utc(2011, 6, 1),
+    utc(2012, 0, 1),
+    utc(2012, 6, 1)
   ]);
 });
 

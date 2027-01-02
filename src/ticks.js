@@ -27,8 +27,10 @@ function ticker(year, month, week, day, hour, minute) {
     [   day,  1,      durationDay   ],
     [   day,  2,  2 * durationDay   ],
     [  week,  1,      durationWeek  ],
+    [  week,  2,  2 * durationWeek  ],
     [ month,  1,      durationMonth ],
     [ month,  3,  3 * durationMonth ],
+    [ month,  6,  6 * durationMonth ],
     [  year,  1,      durationYear  ]
   ];
 

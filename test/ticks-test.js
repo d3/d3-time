@@ -173,6 +173,15 @@ it("timeTicks(start, stop, count) can generate 1-week ticks", () => {
   ]);
 });
 
+it("timeTicks(start, stop, count) can generate 2-week ticks", () => {
+  assert.deepStrictEqual(timeTicks(local(2011, 0, 1), local(2011, 1, 23), 4), [
+    local(2011, 0, 2),
+    local(2011, 0, 16),
+    local(2011, 0, 30),
+    local(2011, 1, 13)
+  ]);
+});
+
 it("timeTicks(start, stop, count) can generate 1-month ticks", () => {
   assert.deepStrictEqual(timeTicks(local(2011, 0, 18), local(2011, 4, 2), 4), [
     local(2011, 1, 1, 0, 0),
@@ -188,6 +197,15 @@ it("timeTicks(start, stop, count) can generate 3-month ticks", () => {
     local(2011, 3, 1, 0, 0),
     local(2011, 6, 1, 0, 0),
     local(2011, 9, 1, 0, 0)
+  ]);
+});
+
+it("timeTicks(start, stop, count) can generate 6-month ticks", () => {
+  assert.deepStrictEqual(timeTicks(local(2010, 11, 18), local(2012, 10, 2), 4), [
+    local(2011, 0, 1),
+    local(2011, 6, 1),
+    local(2012, 0, 1),
+    local(2012, 6, 1)
   ]);
 });
 
